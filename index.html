@@ -49,12 +49,13 @@
 
 		<br>
 
+
 		<h2>Part 1: Masses and springs</h2>
 		<p>In this part, I began by setting up the basic skeleton of the cloth by creating a grid of point masses and connecting them with their neighbors using springs. These point masses are connected based on the three kinds of constraints we apply: structural, shearing, and bending.</p>
 
 		<p>Structural constraints exist between a point mass and its neighbors directly to the left and above it. Shearing constraints exist between a point mass and its diagonal upper-left and diagonal upper-right neighbors. Bending constraints exist between a point mass and its neighbors 2 spaces to the left and 2 spaces above it.</p>
 
-		<p>Here are some screenshots of scene/pinned2.json using my implementation using different combinations of these three constraints:</p>
+		<p>Here are some screenshots of <i>scene/pinned2.json</i> using my implementation using different combinations of these three constraints:</p>
 
 		<div style="display: flex; flex-direction: column; align-items: center;">
 			<table style="width: 100%; text-align: center; border-collapse: collapse;">
@@ -80,9 +81,10 @@
 
 		<br>
 
+
 		<h2>Part 2: Simulation via numerical integration</h2>
 
-		<p>In this part, I made the cloth actually move over time by calculating the physical forces acting on it and updating where each point mass should be at the next timestep(s). After implementing simulate(), I experimented with the ks, density, and damping parameters in the simulation to see how the cloth behaves differently with low and high values compared to the default parameters.</p>
+		<p>In this part, I made the cloth actually move over time by calculating the physical forces acting on it and updating where each point mass should be at the next timestep(s). After implementing <code>simulate()</code>, I experimented with the ks, density, and damping parameters in the simulation to see how the cloth behaves differently with low and high values compared to the default parameters.</p>
 
 		<p>Starting with the spring constant ks, we observe how the cloth behaves as it is being dropped, right before it fully reaches the bottom, using various values of ks:</p>
 
@@ -98,7 +100,7 @@
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_DefaultKS.png" width="300px"/>
-				  <figcaption>ks = 5,000 N/m</figcaption>
+				  <figcaption>ks = 5,000 N/m (Default)</figcaption>
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_HighKS.png" width="300px"/>
@@ -129,7 +131,7 @@
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_RestingDefaultKS.png" width="300px"/>
-				  <figcaption>ks = 5,000 N/m</figcaption>
+				  <figcaption>ks = 5,000 N/m (Default)</figcaption>
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_RestingHighKS.png" width="300px"/>
@@ -156,11 +158,11 @@
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_DefaultDensity.png" width="300px"/>
-				  <figcaption>Density = 15 g/cm^2</figcaption>
+				  <figcaption>Density = 15 g/cm^2 (Default)</figcaption>
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_HighDensity.png" width="300px"/>
-				  <figcaption>Density = 1,500 g.cm^2</figcaption>
+				  <figcaption>Density = 1,500 g/cm^2</figcaption>
 				</td>
 			  </tr>
 
@@ -187,11 +189,11 @@
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_RestingDefaultDensity.png" width="300px"/>
-				  <figcaption>Density = 15 g/cm^2</figcaption>
+				  <figcaption>Density = 15 g/cm^2 (Default)</figcaption>
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_RestingHighDensity.png" width="300px"/>
-				  <figcaption>Density = 1,500 g.cm^2</figcaption>
+				  <figcaption>Density = 1,500 g/cm^2</figcaption>
 				</td>
 			  </tr>
 
@@ -256,7 +258,7 @@
 
 				<tr>
 					<td colspan="3" style="text-align: center; font-style: italic; padding-top: 8px;">
-						Default Damping = 0.2%
+						Damping = 0.2% (Default)
 					</td>
 				</tr>
 			  
@@ -321,7 +323,7 @@
 				</td>
 				<td style="text-align: center;">
 				  <img src="assets/Part2_RestDamping2.png" width="300px"/>
-				  <figcaption>Damping = 0.2%</figcaption>
+				  <figcaption>Damping = 0.2% (Default)</figcaption>
 
 				</td>
 				<td style="text-align: center;">
@@ -344,14 +346,15 @@
 
 		<br>
 
+
 		<h2>Part 3: Handling collisions with other objects</h2>
 		<p>In this part, I implemented the cloth’s ability to collide with other objects. Specifically, we want to make sure the cloth doesn’t go straight through these objects but rather stays just outside of their surfaces as it comes in contact with them. I implemented this for spheres and planes.</p>
 
-		<p>To handle collisions with spheres, I moved each point mass out of the sphere if it intersected with or went inside of the sphere itself. To do so, I start Sphere::collide() by checking whether the given point mass is inside the sphere or not. I measure the displacement from the sphere’s origin to the point mass’s position and then call norm() to get the actual distance between the two. I then check if this distance is less than or equal to the radius, which if it is, means the point mass is inside and should be bumped out. To move it outside, I first find the tangent point, which is the point on the surface where the point mass should have intersected the sphere. This is done by isolating the direction of our displacement vector by calling unit(), multiplying it by the radius, and adding it to the origin’s position to know how far and in what direction to go from the origin. I then compute the correction vector, which is the vector that will be applied to the point mass’s last_position to reach the tangent point. Finally, I move the point mass itself by setting its position to be its last_position adjusted by this correction vector, scaled down by (1 - f) to account for friction.</p>
+		<p>To handle collisions with spheres, I moved each point mass out of the sphere if it intersected with or went inside of the sphere itself. To do so, I start <code>Sphere::collide()</code> by checking whether the given point mass is inside the sphere or not. I measure the displacement from the sphere’s origin to the point mass’s position and then call <code>norm()</code> to get the actual distance between the two. I then check if this distance is less than or equal to the radius, which if it is, means the point mass is inside and should be bumped out. To move it outside, I first find the tangent point, which is the point on the surface where the point mass should have intersected the sphere. This is done by isolating the direction of our displacement vector by calling <code>unit()</code>, multiplying it by the radius, and adding it to the origin’s position to know how far and in what direction to go from the origin. I then compute the correction vector, which is the vector that will be applied to the point mass’s <code>last_position</code> to reach the tangent point. Finally, I move the point mass itself by setting its <code>position</code> to be its <code>last_position</code> adjusted by this correction vector, scaled down by (1 - f) to account for friction.</p>
 
-		<p>To handle collisions with planes, I followed a similar process to stop the cloth from going through the plane by checking whether or not a point mass is “inside” it (on the other side than where it originated). I bump it back to the original side if it is. To start the implementation in Plane::collide(), for the given point mass I find how far its current position and last_position both are from the plane by taking the dot products of their displacements from point with normal. This gives us the perpendicular signed distances to the plane where a positive number means it’s above and a negative number means it’s below it. To check whether the point mass is “inside”, I multiply the two values together: if we get a negative number, that means only one of our values is negative (since the other must be positive) and thus the point crossed over the plane. If we get 0, that means the point landed right on the plane and is also “inside”. To move these “inside” points back out, I first compute the tangent point, the location where this point mass should have intersected the plane if it traveled in a straight line from its position towards the plane. I then keep track of the side this point mass originated from in a variable side, with a positive value meaning above and negative meaning below. We are also given a small SURFACE_OFFSET value which allows us to place the point slightly above the tangent point so that it isn’t directly on the plane itself. I then combine all of our factors to compute the correction vector and end the function by updating the position, once again scaling this correction vector by friction (1 - f) before applying it to last_position.</p>
+		<p>To handle collisions with planes, I followed a similar process to stop the cloth from going through the plane by checking whether or not a point mass is “inside” it (on the other side than where it originated). I bump it back to the original side if it is. To start the implementation in <code>Plane::collide()</code>, for the given point mass I find how far its current <code>position</code> and <code>last_position</code> both are from the plane by taking the dot products of their displacements from <code>point</code> with <code>normal</code>. This gives us the perpendicular signed distances to the plane where a positive number means it’s above and a negative number means it’s below it. To check whether the point mass is “inside”, I multiply the two values together: if we get a negative number, that means only one of our values is negative (since the other must be positive) and thus the point crossed over the plane. If we get 0, that means the point landed right on the plane and is also “inside”. To move these “inside” points back out, I first compute the tangent point, the location where this point mass should have intersected the plane if it traveled in a straight line from its <code>position</code> towards the plane. I then keep track of the side this point mass originated from in a variable <code>side</code>, with a positive value meaning above and negative meaning below. We are also given a small <code>SURFACE_OFFSET</code> value which allows us to place the point slightly above the tangent point so that it isn’t directly on the plane itself. I then combine all of our factors to compute the correction vector and end the function by updating the <code>position</code>, once again scaling this correction vector by friction (1 - f) before applying it to <code>last_position</code>.</p>
 
-		<p>To finish up the implementation of part 3, I modified Cloth::simulate() by looping through every PointMass in the cloth and trying to collide it with every possible CollisionObject by calling collide(). This happens after updating positions via Verlet integration and before applying spring length constraints, both from part 2.</p>
+		<p>To finish up the implementation of part 3, I modified <code>Cloth::simulate()</code> by looping through every <code>PointMass</code> in the cloth and trying to collide it with every possible <code>CollisionObject</code> by calling <code>collide()</code>. This happens after updating positions via Verlet integration and before applying spring length constraints, both from part 2.</p>
 
 		<p>Here are screenshots of my shaded cloth in its final resting state on the sphere using different ks values:</p>
 
@@ -392,18 +395,19 @@
 
 		<br>
 
+
 		<h2>Part 4: Handling self-collisions</h2>
 		<p>We now implement the cloth’s ability to fold and fall onto itself instead of having point masses pass right through each other. We could naively do this by checking the distance from each point mass to every other point mass in the cloth and separating those too close to each other, but this is O(n^2) and highly inefficient. Instead, at a high-level we will create smaller 3D boxes in the scene and only check point masses with neighbors in the same box - aka spatial hashing. By doing this, we narrow down the number of neighbors to check a point mass with and then separate those too close to each other by a “collision force” (correction vector).</p>
 
-		<p>To implement handling of self-collisions, I modified the hash_position(), build_spatial_map(), self_collide(), and simulate() functions in cloth.cpp.</p>
+		<p>To implement handling of self-collisions, I modified the <code>hash_position()</code>, <code>build_spatial_map()</code>, <code>self_collide()</code>, and <code>simulate()</code> functions in cloth.cpp.</p>
 
-		<p>In hash_position(), our goal is to take the given point mass’s position and find which 3D box it belongs to. We will get the unique key that acts as the ID for that box. To start, we set the size of the boxes using w, h, and t as defined in the spec. We then call fmod and subtract its remainder from the x, y, and z values to truncate the coordinates to the closest 3D box. We finally use these new coordinates along with large prime numbers (so no two boxes end up with the same key) to compute the key that corresponds to those 3D coordinates and return that key.</p>
+		<p>In <code>hash_position()</code>, our goal is to take the given point mass’s position and find which 3D box it belongs to. We will get the unique key that acts as the ID for that box. To start, we set the size of the boxes using <code>w</code>, <code>h</code>, and <code>t</code> as defined in the spec. We then call <code>fmod</code> and subtract its remainder from the x, y, and z values to truncate the coordinates to the closest 3D box. We finally use these new coordinates along with large prime numbers (so no two boxes end up with the same key) to compute the key that corresponds to those 3D coordinates and return that key.</p>
 
-		<p>Next, in build_spatial_map() we use this implemented hash_position() function to populate the map as described in the spec. The starter code takes care of the first part for us, which is to clear the old map from the previous frame. Once that is done, we loop through every point mass in the cloth and call hash_position(), passing in its coordinates and getting the unique key for the box it belongs to. At this point, we check if this box’s key is already in map so as to create a new box if needed. In any case, we end by adding a pointer to this current point mass into its corresponding box’s list.</p>
+		<p>Next, in <code>build_spatial_map()</code> we use this implemented <code>hash_position()</code> function to populate the <code>map</code> as described in the spec. The starter code takes care of the first part for us, which is to clear the old map from the previous frame. Once that is done, we loop through every point mass in the cloth and call <code>hash_position()</code>, passing in its coordinates and getting the unique key for the box it belongs to. At this point, we check if this box’s key is already in <code>map</code> so as to create a new box if needed. In any case, we end by adding a pointer to this current point mass into its corresponding box’s list.</p>
 
-		<p>Moving onto self_collide(), this is where we will apply the correction for two point masses that are too close to each other. We start by looking up the box the given point mass is currently in and get the key for it. We then get the list of all point masses that are in the box along with creating running sums of all the push vectors (totalOfVecs) and of how many neighbors we are to push away from (numNeighbors), both of which we will use later on. Next, we loop through each neighbor in the box to check if this point mass is too close to it. After dereferencing the next neighbor, we check if it is the point mass itself and skip if so since we can’t collide with ourselves. To check if the two are too close, we first create a displacement vector pointed from the neighbor to the point mass and call norm() on it to get the distance between the two. Two point masses are too close to each other if the distance between them is less than (2 * thickness) distance apart. If this is true, we compute the correction vector that would be applied to the given point mass. This correction vector is found by isolating the direction of the displacement vector and multiplying it by how much more to push this point mass to reach (2 * thickness) distance away from the neighbor. We end this part by incrementing our running sums totalOfVecs and numNeighbors. We finish off the function with a little more arithmetic before moving the point mass itself. We must first check if we have at least one correction vector to apply (at least one neighbor to move away from). If so, we average out our correction vectors by dividing totalOfVecs by numNeighbors since we only apply one final correction vector to our point mass. We then divide that result by simulation_steps to improve the accuracy by reducing the potential number of sudden position corrections as described in the spec. Finally, we apply this final result to the point mass’s position.</p>
+		<p>Moving onto <code>self_collide()</code>, this is where we will apply the correction for two point masses that are too close to each other. We start by looking up the box the given point mass is currently in and get the key for it. We then get the list of all point masses that are in the box along with creating running sums of all the push vectors (<code>totalOfVecs</code>) and of how many neighbors we are to push away from (<code>numNeighbors</code>), both of which we will use later on. Next, we loop through each neighbor in the box to check if this point mass is too close to it. After dereferencing the next neighbor, we check if it is the point mass itself and skip if so since we can’t collide with ourselves. To check if the two are too close, we first create a displacement vector pointed from the neighbor to the point mass and call <code>norm()</code> on it to get the distance between the two. Two point masses are too close to each other if the distance between them is less than (2 * thickness) distance apart. If this is true, we compute the correction vector that would be applied to the given point mass. This correction vector is found by isolating the direction of the displacement vector and multiplying it by how much more to push this point mass to reach (2 * thickness) distance away from the neighbor. We end this part by incrementing our running sums <code>totalOfVecs</code> and <code>numNeighbors</code>. We finish off the function with a little more arithmetic before moving the point mass itself. We must first check if we have at least one correction vector to apply (at least one neighbor to move away from). If so, we average out our correction vectors by dividing <code>totalOfVecs</code> by <code>numNeighbors</code> since we only apply one final correction vector to our point mass. We then divide that result by <code>simulation_steps</code> to improve the accuracy by reducing the potential number of sudden position corrections as described in the spec. Finally, we apply this final result to the point mass’s <code>position</code>.</p>
 
-		<p>To end our implementation of handling self-collisions, I modified simulate() to actually call the previous functions together. This modification happens after Verlet integration but before collision with other objects so that point masses don’t get pushed inside them. I simply populate map with the updated positions from Verlet integration by calling build_spatial_map() and then run self_collide() on every point mass in the cloth.</p>
+		<p>To end our implementation of handling self-collisions, I modified <code>simulate()</code> to actually call the previous functions together. This modification happens after Verlet integration but before collision with other objects so that point masses don’t get pushed inside them. I simply populate <code>map</code> with the updated positions from Verlet integration by calling <code>build_spatial_map()</code> and then run <code>self_collide()</code> on every point mass in the cloth.</p>
 
 		<p>Here are screenshots that document how my cloth falls and folds onto itself from an early, initial self-collision to a more restful state:</p>
 
@@ -490,6 +494,7 @@
 
 		<br>
 
+		
 		<h2>Part 5: Shaders</h2>
 		<p>In this part, we move from using the CPU to using the GPU in order to speed up our simulation. In homework 3, we had to wait long amounts of time for a single frame to render, but here we are simulating cloth in real-time and interactively which requires much faster speeds. To do this, we will write shader programs that give our objects different visual materials and surfaces along with enabling them to interact with surrounding light and images appropriately.</p>
 
@@ -574,7 +579,7 @@
 
 		<br>
 
-		<p>The two approaches create similar visual effects on the objects, a rough and textured look, but in different ways. In bump mapping, we modify the normal vectors of the object so that the fragment shader gives the illusion of detail on the surface - the surface itself remains smooth. This tricks our lighting formula into painting shadows and other details to create the look that bumps are actually there. In displacement mapping, we modify the actual 3D geometry of the object to give it real bumps by physically pushing each 3D vertex outward along its normal. This is done while still updating the surface normals in the fragment shader for accurate lighting.</p>
+		<p>The two approaches create similar visual effects on the objects, a rough and textured look, but in different ways. In bump mapping, we modify the normal vectors of the object so that the fragment shader gives the <b>illusion</b> of detail on the surface - the surface itself remains smooth. This tricks our lighting formula into painting shadows and other details to create the look that bumps are actually there. In displacement mapping, we modify the actual 3D geometry of the object to give it real bumps by physically pushing each 3D vertex outward along its normal. This is done while still updating the surface normals in the fragment shader for accurate lighting.</p>
 
 		<p>The results from rendering the two approaches are similar in that the texture itself looks the same - we have rectangular shapes lined up nicely up and down the sphere. However, as we now know, in bump mapping these are just visual effects where the sphere remains smooth and round. In displacement mapping, there are actual ridges that give the sphere a rough surface. In the example above, the height of the displacement sphere is slightly exaggerated to show this surface.</p>
 
@@ -660,6 +665,7 @@
 		<h2>Acknowledgement of AI</h2>
 		<p>I used AI in this assignment to help me with conceptual understandings when reading through each part. For example, I used it to help explain at a more simple level what vertex and fragment shaders do in part 5 along with how to program in GLSL since I have never used it before. I also used it to help break down various equations used in the assignment since I needed to understand them better, such as the Verlet integration and bump mapping formulas. As for the writeup, I used it to help me format images depending on whether I wanted a grid-like structure or a single row to display my screenshots next to each other since I am still not fully familiar with how to use HTML.</p>
 
+		
 
 		</div>
 	</body>
